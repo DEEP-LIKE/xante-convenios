@@ -1,7 +1,7 @@
 # ----------------------------------------------------------------------
 # STAGE 1: COMPOSER DEPENDENCIES (PHP)
 # ----------------------------------------------------------------------
-FROM php:8.3.36-cli-alpine AS vendor-builder
+FROM php:8.4.27-cli-alpine AS vendor-builder
 
 WORKDIR /app
 
@@ -20,7 +20,7 @@ RUN composer install --no-dev --no-scripts --no-autoloader --ignore-platform-req
 # ----------------------------------------------------------------------
 # STAGE 2: ASSET BUILD (NODE.JS)
 # ----------------------------------------------------------------------
-FROM node:20-alpine AS node-builder
+FROM node:24-alpine AS node-builder
 
 WORKDIR /app
 
@@ -42,7 +42,7 @@ RUN npm run build
 # ----------------------------------------------------------------------
 # STAGE 3: PRODUCTION IMAGE (PHP-FPM + NGINX)
 # ----------------------------------------------------------------------
-FROM php:8.3.36-fpm
+FROM php:8.4.27-fpm
 
 WORKDIR /var/www/html
 
