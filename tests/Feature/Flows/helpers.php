@@ -23,7 +23,9 @@ function fakeHubspot(): void
  */
 function allowMysqlOnlyStatuses(): void
 {
-    DB::statement('PRAGMA ignore_check_constraints = ON');
+    if (DB::getDriverName() === 'sqlite') {
+        DB::statement('PRAGMA ignore_check_constraints = ON');
+    }
 }
 
 function agreementFor(User $user, array $attributes = []): Agreement

@@ -11,7 +11,10 @@ git pull origin main
 
 # 2. Construir imagen
 echo "🛠️ Construyendo imagen de Docker..."
-docker build -t xante-app .
+# Conservar la imagen en uso para poder volver atrás (ver README)
+docker tag xante-app:latest xante-app:anterior 2>/dev/null || true
+# --pull trae la imagen base con los últimos parches de Debian y Nginx
+docker build --pull -t xante-app .
 
 # 3. Limpieza de contenedores previos
 echo "🔄 Reiniciando contenedor..."

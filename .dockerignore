@@ -13,3 +13,6 @@ Dockerfile
 .dockerignore
 deploy.sh
 auth.json
+/public/hot
+/storage/logs/*.log
+/docs

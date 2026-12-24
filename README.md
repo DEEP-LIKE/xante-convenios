@@ -130,6 +130,14 @@ chmod +x deploy.sh
 
 El despliegue **no modifica la base de datos**. Si una versión incluye migraciones ya revisadas, y con un respaldo hecho, se aplican de forma explícita con `RUN_MIGRATIONS=1 ./deploy.sh`.
 
+Si una versión nueva falla, se vuelve a la imagen anterior sin tocar la base:
+
+```bash
+docker rm -f xante-container
+docker run -d -p 8080:80 --name xante-container --restart unless-stopped \
+    -v "$(pwd)/.env:/var/www/html/.env" xante-app:anterior
+```
+
 ---
 ## 🔐 Usuarios
 
