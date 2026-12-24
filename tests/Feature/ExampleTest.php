@@ -1,7 +1,5 @@
 <?php
 
-test('returns a successful response', function () {
-    $response = $this->get(route('home'));
-
-    $response->assertStatus(200);
+test('home redirects to the admin panel', function () {
+    $this->get(route('home'))->assertRedirect('/admin');
 });

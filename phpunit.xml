@@ -29,5 +29,8 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="HUBSPOT_TOKEN" value="token-de-prueba" force="true"/>
+        <env name="AWS_ACCESS_KEY_ID" value="prueba" force="true"/>
+        <env name="AWS_SECRET_ACCESS_KEY" value="prueba" force="true"/>
     </php>
 </phpunit>
