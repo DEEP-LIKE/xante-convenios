@@ -36,7 +36,13 @@ echo "⚙️ Ejecutando tareas de Laravel..."
 
 # Verificamos si el contenedor sigue corriendo antes de ejecutar comandos internos
 if [ "$(docker inspect -f '{{.State.Running}}' xante-container)" = "true" ]; then
-    docker exec --user www-data xante-container php artisan migrate --force
+    # La base de datos NO se modifica en un despliegue normal.
+    # Para aplicar migraciones revisadas y con respaldo: RUN_MIGRATIONS=1 ./deploy.sh
+    if [ "${RUN_MIGRATIONS:-0}" = "1" ]; then
+        docker exec --user www-data xante-container php artisan migrate --force
+    else
+        echo "🔒 Base de datos sin cambios (migraciones omitidas)."
+    fi
     docker exec --user www-data xante-container php artisan optimize
     echo "✅ ¡XANTE actualizado con éxito!"
 else

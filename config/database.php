@@ -6,6 +6,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Comandos destructivos
+    |--------------------------------------------------------------------------
+    |
+    | Habilita migrate:fresh, migrate:rollback, db:wipe, db:seed, etc.
+    | Solo para instalaciones locales nuevas. NUNCA activar en producción.
+    |
+    */
+
+    'allow_destructive_commands' => (bool) env('ALLOW_DESTRUCTIVE_DB', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Default Database Connection Name
     |--------------------------------------------------------------------------
     |
