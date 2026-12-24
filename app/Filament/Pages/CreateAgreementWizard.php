@@ -9,6 +9,7 @@ use App\Actions\Agreements\UpdateClientFromWizardAction;
 use App\Models\Agreement;
 use App\Models\Client;
 use App\Services\AgreementCalculatorService;
+use App\Services\AgreementHolderSync;
 use App\Services\ClientSearchService;
 use App\Services\ProposalPreloadService;
 use App\Services\WizardStateManager;
@@ -28,6 +29,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Wizard;
 use Filament\Support\Enums\FontWeight;
+use Livewire\Attributes\Locked;
 
 class CreateAgreementWizard extends Page implements HasForms, HasInfolists
 {
@@ -53,6 +55,13 @@ class CreateAgreementWizard extends Page implements HasForms, HasInfolists
     public int $currentStep = 1;
 
     public int $totalSteps = 5;
+
+    /** Datos del titular que no coinciden con la ficha del cliente al abrir el convenio */
+    #[Locked]
+    public array $clientDifferences = [];
+
+    #[Locked]
+    public ?string $previousHolderName = null;
 
     protected $listeners = [
         'stepChanged' => 'handleStepChange',
@@ -281,6 +290,16 @@ class CreateAgreementWizard extends Page implements HasForms, HasInfolists
             $this->preloadProposalDataIfExists();
         }
 
+        // Tomar el nombre actual de la ficha y señalar otros datos que no coincidan
+        if ($this->agreementId) {
+            $agreement = Agreement::find($this->agreementId);
+            $holderSync = app(AgreementHolderSync::class);
+
+            $this->previousHolderName = $holderSync->previousName($agreement, $this->data);
+            $this->clientDifferences = $holderSync->differences($agreement, $this->data);
+            $this->refreshHolderName();
+        }
+
         $this->form->fill($this->data);
     }
 
@@ -457,6 +476,7 @@ class CreateAgreementWizard extends Page implements HasForms, HasInfolists
         }
 
         $this->data = array_merge($this->data ?? [], $formData);
+        $this->refreshHolderName();
         $this->currentStep = $step;
 
         $action = new SaveWizardStepAction;
@@ -518,6 +538,56 @@ class CreateAgreementWizard extends Page implements HasForms, HasInfolists
     {
         $action = new PreloadClientDataAction;
         $action->execute($clientId, $set);
+
+        // Los datos acaban de tomarse de la ficha: ya no hay diferencias que resolver
+        $this->dismissHolderNotice();
+    }
+
+    /**
+     * El nombre del titular no se edita en el convenio: siempre es el de la ficha
+     */
+    protected function refreshHolderName(): void
+    {
+        $agreement = $this->agreementId ? Agreement::find($this->agreementId) : null;
+
+        $this->data = app(AgreementHolderSync::class)->withCurrentName($agreement, $this->data ?? []);
+    }
+
+    /**
+     * Sustituye los datos señalados por los de la ficha y conserva el resto de lo capturado
+     */
+    public function applyClientData(): void
+    {
+        $agreement = $this->agreementId ? Agreement::find($this->agreementId) : null;
+        $values = app(AgreementHolderSync::class)
+            ->clientValues($agreement, $this->data ?? [], array_keys($this->clientDifferences));
+
+        if (! $agreement || ! $values) {
+            return;
+        }
+
+        $this->data = array_merge($this->data ?? [], $values);
+        $this->refreshHolderName();
+
+        $agreement->update([
+            'wizard_data' => array_merge($agreement->wizard_data ?? [], $values, [
+                'holder_name' => $this->data['holder_name'] ?? null,
+            ]),
+        ]);
+
+        $this->dismissHolderNotice();
+
+        Notification::make()
+            ->title('Datos del titular actualizados')
+            ->body('El convenio ya usa los datos de la ficha del cliente.')
+            ->success()
+            ->send();
+    }
+
+    public function dismissHolderNotice(): void
+    {
+        $this->clientDifferences = [];
+        $this->previousHolderName = null;
     }
 
     // ========================================
@@ -603,6 +673,8 @@ class CreateAgreementWizard extends Page implements HasForms, HasInfolists
         } catch (\Exception $e) {
             // Continuar con datos actuales
         }
+
+        $this->refreshHolderName();
 
         // 1. Mostrar Loading
         $this->dispatch('showLoading', message: 'Sincronizando información con HubSpot...');
@@ -705,6 +777,7 @@ class CreateAgreementWizard extends Page implements HasForms, HasInfolists
         $agreement->refresh();
         $freshWizardData = $agreement->wizard_data ?? [];
         $this->data = array_merge($this->data, $freshWizardData);
+        $this->refreshHolderName();
         $this->form->fill($this->data);
 
         Notification::make()

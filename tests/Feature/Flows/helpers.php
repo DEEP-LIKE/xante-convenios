@@ -36,6 +36,9 @@ function agreementFor(User $user, array $attributes = []): Agreement
     );
 
     $client = Client::factory()->create([
+        'name' => 'Cliente Prueba',
+        'email' => 'cliente@example.com',
+        'phone' => '5512345678',
         'hubspot_id' => (string) random_int(1000, 999999),
         'hubspot_deal_id' => (string) random_int(1000, 999999),
     ]);

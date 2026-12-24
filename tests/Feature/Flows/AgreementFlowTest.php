@@ -33,13 +33,14 @@ test('wizard opens an existing agreement and saves each step', function () {
         ->test(CreateAgreementWizard::class, ['agreement' => $agreement->id])
         ->assertOk()
         ->assertSet('data.holder_name', 'Cliente Prueba')
-        ->set('data.holder_name', 'Nombre Editado');
+        ->set('data.holder_occupation', 'Ocupación Editada');
 
     foreach ([1, 2, 3, 4] as $step) {
         $page->call('saveStepData', $step)->assertHasNoErrors();
     }
 
-    expect($agreement->refresh()->wizard_data['holder_name'])->toBe('Nombre Editado');
+    expect($agreement->refresh()->wizard_data['holder_occupation'])->toBe('Ocupación Editada')
+        ->and($agreement->wizard_data['holder_name'])->toBe('Cliente Prueba');
 });
 
 test('wizard recalculates when the agreement value changes', function () {
