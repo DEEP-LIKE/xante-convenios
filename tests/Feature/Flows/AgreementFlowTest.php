@@ -6,6 +6,7 @@ use App\Livewire\AgreementRecalculationModal;
 use App\Mail\DocumentsReadyMail;
 use App\Models\Agreement;
 use App\Models\QuoteAuthorization;
+use App\Notifications\ValidationApprovedNotification;
 use App\Services\PdfGenerationService;
 use App\Services\ValidationService;
 use Illuminate\Http\UploadedFile;
@@ -175,4 +176,16 @@ test('review screens open with real records', function () {
     $this->get("/admin/quote-validations/{$validation->id}/edit")->assertOk();
     $this->get("/admin/quote-authorizations/{$authorization->id}")->assertOk();
     $this->get("/admin/agreements/{$agreement->id}/edit")->assertOk();
+});
+
+test('the approval notice reaches the ejecutivo with its link', function () {
+    $executive = staff('ejecutivo');
+    $agreement = agreementFor($executive);
+    $validation = app(ValidationService::class)->requestValidation($agreement, $executive);
+    $validation->approve(staff('coordinador_fi')->id);
+
+    $message = (new ValidationApprovedNotification($validation->id))->toDatabase($executive);
+
+    expect($message['title'])->toBe('Validación Aprobada')
+        ->and($message['actions'])->toHaveCount(1);
 });
