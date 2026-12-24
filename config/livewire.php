@@ -26,7 +26,7 @@ return [
             'jpg', 'jpeg', 'mpga', 'webp', 'pdf',
         ],
         'max_upload_time' => 5, // minutes
-        'rules' => 'file|max:204800', // <-- Agregamos regla para permitir temporales de hasta 200MB
+        'rules' => 'file|mimes:pdf,jpg,jpeg,png,webp|max:204800', // <-- Agregamos regla para permitir temporales de hasta 200MB
     ],
 
 ];
