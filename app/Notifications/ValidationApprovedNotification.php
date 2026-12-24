@@ -67,7 +67,7 @@ class ValidationApprovedNotification extends Notification implements ShouldQueue
             ->body("El convenio #{$validation->agreement_id} ha sido aprobado por {$validation->validatedBy->name}.")
             ->success()
             ->actions([
-                \Filament\Notifications\Actions\Action::make('view')
+                \Filament\Actions\Action::make('view')
                     ->label('Ver Convenio')
                     ->url(url('/admin/convenios/crear?agreement='.$validation->agreement_id.'&step=form.data%3A%3Awizard.validacion%3A%3Adata%3A%3Awizard-step'), shouldOpenInNewTab: true),
             ])

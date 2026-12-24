@@ -153,9 +153,10 @@ class QuoteCalculatorPageTest extends TestCase
         Livewire::test(QuoteCalculatorPage::class)
             ->set('data.client_id', $this->client->id)
             ->set('data.estado_propiedad', 'CDMX')
+            ->set('data.monto_credito', 100000) // Con el crédito por defecto la ganancia es negativa y se bloquea
             ->set('data.valor_convenio', 500000)
-            ->call('linkProposal');
-        // ->assertNotified('✅ Propuesta Enlazada');
+            ->call('linkProposal')
+            ->assertHasNoErrors();
 
         // Verificar que se creó la propuesta en la base de datos
         $this->assertDatabaseHas('proposals', [

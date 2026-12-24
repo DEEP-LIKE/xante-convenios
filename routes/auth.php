@@ -8,8 +8,8 @@ Route::middleware('guest')->group(function () {
     Volt::route('login', 'auth.login')
         ->name('login');
 
-    Volt::route('register', 'auth.register')
-        ->name('register');
+    // El registro público está deshabilitado: las cuentas las crea Gerencia
+    // desde el panel (Configuraciones > Usuarios).
 
     Volt::route('forgot-password', 'auth.forgot-password')
         ->name('password.request');

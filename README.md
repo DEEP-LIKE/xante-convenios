@@ -87,9 +87,12 @@ php artisan key:generate
 Asegúrate de configurar las credenciales de tu base de datos en el archivo `.env` antes de continuar.
 
 ```bash
-# Ejecutar migraciones y seeders (Llenará las tablas con tipos de crédito, estados y usuarios de prueba)
-php artisan migrate:fresh --seed
+# SOLO en una base local nueva y vacía: crea las tablas y los datos iniciales.
+# Requiere ALLOW_DESTRUCTIVE_DB=true en el .env local.
+php artisan migrate --seed
 ```
+
+> ⚠️ **Nunca** definas `ALLOW_DESTRUCTIVE_DB` en producción. Sin esa variable, los comandos que borran, revierten o repueblan la base (`migrate:fresh`, `migrate:refresh`, `migrate:reset`, `migrate:rollback`, `db:wipe`, `db:seed`) están bloqueados.
 
 ### 3. Servidores de Desarrollo
 
@@ -125,14 +128,20 @@ chmod +x deploy.sh
 ./deploy.sh
 ```
 
----
-## 🔐 Usuarios de Prueba
+El despliegue **no modifica la base de datos**. Si una versión incluye migraciones ya revisadas, y con un respaldo hecho, se aplican de forma explícita con `RUN_MIGRATIONS=1 ./deploy.sh`.
 
-| Usuario | Email | Contraseña | Rol |
-|---------|-------|------------|-----|
-| Gerencia Xante | gerencia@xante.com | `Xante2025!` | gerencia |
-| Coordinador FI | coordinador@xante.com | `Xante2025!` | coordinador_fi |
-| Ejecutivo Demo | ejecutivo@xante.com | `Xante2025!` | ejecutivo |
+Si una versión nueva falla, se vuelve a la imagen anterior sin tocar la base:
+
+```bash
+docker rm -f xante-container
+docker run -d -p 8080:80 --name xante-container --restart unless-stopped \
+    -v "$(pwd)/.env:/var/www/html/.env" xante-app:anterior
+```
+
+---
+## 🔐 Usuarios
+
+El registro público está deshabilitado. Las cuentas las crea Gerencia desde el panel, en **Configuraciones > Usuarios**.
 
 ## 🔄 Estado del Proyecto
 

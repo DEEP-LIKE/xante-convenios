@@ -11,7 +11,10 @@ git pull origin main
 
 # 2. Construir imagen
 echo "🛠️ Construyendo imagen de Docker..."
-docker build -t xante-app .
+# Conservar la imagen en uso para poder volver atrás (ver README)
+docker tag xante-app:latest xante-app:anterior 2>/dev/null || true
+# --pull trae la imagen base con los últimos parches de Debian y Nginx
+docker build --pull -t xante-app .
 
 # 3. Limpieza de contenedores previos
 echo "🔄 Reiniciando contenedor..."
@@ -36,7 +39,13 @@ echo "⚙️ Ejecutando tareas de Laravel..."
 
 # Verificamos si el contenedor sigue corriendo antes de ejecutar comandos internos
 if [ "$(docker inspect -f '{{.State.Running}}' xante-container)" = "true" ]; then
-    docker exec --user www-data xante-container php artisan migrate --force
+    # La base de datos NO se modifica en un despliegue normal.
+    # Para aplicar migraciones revisadas y con respaldo: RUN_MIGRATIONS=1 ./deploy.sh
+    if [ "${RUN_MIGRATIONS:-0}" = "1" ]; then
+        docker exec --user www-data xante-container php artisan migrate --force
+    else
+        echo "🔒 Base de datos sin cambios (migraciones omitidas)."
+    fi
     docker exec --user www-data xante-container php artisan optimize
     echo "✅ ¡XANTE actualizado con éxito!"
 else

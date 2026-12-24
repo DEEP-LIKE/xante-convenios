@@ -1,24 +1,23 @@
 <?php
 
-use Livewire\Volt\Volt;
+use Illuminate\Support\Facades\Route;
 
-test('registration screen can be rendered', function () {
-    $response = $this->get(route('register'));
+test('public registration is disabled', function () {
+    expect(Route::has('register'))->toBeFalse();
 
-    $response->assertStatus(200);
+    $this->get('/register')->assertNotFound();
+    $this->post('/register', [
+        'name' => 'Intruso',
+        'email' => 'inventado@xante.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertNotFound();
+
+    $this->assertDatabaseCount('users', 0);
 });
 
-test('new users can register', function () {
-    $response = Volt::test('auth.register')
-        ->set('name', 'Test User')
-        ->set('email', 'test@example.com')
-        ->set('password', 'password')
-        ->set('password_confirmation', 'password')
-        ->call('register');
-
-    $response
-        ->assertHasNoErrors()
-        ->assertRedirect(route('dashboard', absolute: false));
-
-    $this->assertAuthenticated();
+test('login screen does not offer registration', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertDontSee('/register');
 });

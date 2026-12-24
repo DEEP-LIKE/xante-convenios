@@ -1,5 +1,9 @@
 <x-filament-panels::page>
     <div class="max-w-4xl mx-auto">
+        @if ($clientDifferences || $previousHolderName)
+            @include('filament.pages.components.holder-differences')
+        @endif
+
         {{ $this->form }}
     </div>
     
